@@ -1,0 +1,5 @@
+{
+  "name": "SW-12 | Acadgrade — Student Attendance & Performance Insights",
+  "description": "Role-based academic analytics, Pandera-style spreadsheet ingestion, explainable Logistic Regression at-risk prediction, and PDF report generation portal.",
+  "requestFramePermissions": []
+}
