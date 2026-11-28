@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import type {
   AssessmentMark,
   AttendanceRecord,
@@ -170,7 +171,9 @@ class AcadgradeStore {
     }
 
     // 4. Load sample CSVs from data/
-    const dataDir = path.resolve(process.cwd(), 'data');
+    const cwdDataDir = path.resolve(process.cwd(), 'data');
+    const relDataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+    const dataDir = fs.existsSync(cwdDataDir) ? cwdDataDir : relDataDir;
     const attCsvPath = path.join(dataDir, 'sample_attendance.csv');
     const mkCsvPath = path.join(dataDir, 'sample_marks.csv');
 

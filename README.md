@@ -73,6 +73,9 @@ npm run build
 NODE_ENV=production npm start
 ```
 
+### 4. Deploying on Vercel
+The repository includes `vercel.json` and `api/index.ts`, which build the Vite frontend into `dist/` and automatically serve all `/api/*` endpoints (including `/api/auth/login` and `/api/mentor/chat`) via Vercel Serverless Functions. Add `SESSION_SECRET` and `GEMINI_API_KEY` (or `MENTOR_GEMINI_API_KEY`) in your Vercel Project **Settings → Environment Variables** and redeploy.
+
 ---
 
 ## Demo Credentials
