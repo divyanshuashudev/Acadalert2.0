@@ -13,6 +13,7 @@ import {
   MessageSquareHeart,
   X,
 } from 'lucide-react';
+import { AcadAlertLogo } from './AcadAlertBrand';
 import type { AuthSession } from '../types';
 
 export type NavPageId =
@@ -86,41 +87,41 @@ export function Sidebar({
 
   const content = (
     <div className="flex flex-col h-full p-4 w-72">
-      <div className="flex items-center justify-between mb-4 lg:hidden">
-        <span className="text-xs font-mono-code uppercase tracking-widest text-[#00F5D4]">
-          SW-12 Workspace
-        </span>
+      <div className="flex items-center justify-between mb-4">
+        <AcadAlertLogo size="sm" />
         <button
           onClick={() => setMobileOpen(false)}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16223B] lg:hidden"
+          aria-label="Close menu"
         >
           <X size={18} />
         </button>
       </div>
 
-      {/* Workspace Badge matching app.py */}
+      {/* Chromatic Workspace Card */}
       <div
-        className="mb-5 rounded-[14px] px-3.5 py-3"
+        className="mb-5 rounded-xl px-3.5 py-3"
         style={{
-          background: 'rgba(0,245,212,0.08)',
-          border: '1px solid rgba(0,245,212,0.22)',
+          background:
+            'linear-gradient(135deg, rgba(34,211,238,0.14) 0%, rgba(139,92,246,0.14) 100%)',
+          border: '1px solid rgba(56,189,248,0.32)',
         }}
       >
-        <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#00F5D4]">
+        <div className="text-[11px] font-mono-code font-semibold uppercase tracking-[0.1em] text-[#22D3EE]">
           {auth.role} workspace
         </div>
-        <div className="text-[15px] font-bold text-slate-50 mt-0.5">
+        <div className="text-[15px] font-bold text-white mt-0.5">
           {auth.profile.full_name}
         </div>
-        <div className="text-[12px] text-slate-400 mt-0.5">
-          ID: {auth.profile.institutional_id} • {auth.profile.department}
+        <div className="text-[12px] text-slate-300 mt-0.5 font-mono-code">
+          {auth.profile.institutional_id} · {auth.profile.department}
         </div>
       </div>
 
       <nav className="flex-1 space-y-5">
         {groups.map((grp) => (
           <div key={grp.title}>
-            <div className="px-2.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="px-2.5 mb-2 text-[11px] font-mono-code font-semibold uppercase tracking-wider text-slate-400">
               {grp.title}
             </div>
             <div className="space-y-1">
@@ -133,13 +134,15 @@ export function Sidebar({
                       onNavigate(item.id);
                       setMobileOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                       active
-                        ? 'bg-[#00F5D4]/15 text-[#00F5D4] border border-[#00F5D4]/30'
-                        : 'text-slate-300 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                        ? 'bg-gradient-to-r from-[#22D3EE]/20 to-[#8B5CF6]/20 text-white border border-[#22D3EE]/45 shadow-sm'
+                        : 'text-slate-300 hover:bg-[#16223B]/80 hover:text-white border border-transparent hover:translate-x-0.5'
                     }`}
                   >
-                    {item.icon}
+                    <span className={active ? 'text-[#22D3EE]' : 'text-slate-400'}>
+                      {item.icon}
+                    </span>
                     <span>{item.label}</span>
                   </button>
                 );
@@ -149,8 +152,8 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="pt-4 border-t border-slate-800/80">
-        <div className="px-2.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="pt-4 border-t border-slate-700/40">
+        <div className="px-2.5 mb-2 text-[11px] font-mono-code font-semibold uppercase tracking-wider text-slate-400">
           Account
         </div>
         <button
@@ -167,16 +170,18 @@ export function Sidebar({
   return (
     <>
       {/* Mobile Header */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#060913]/90 backdrop-blur-md border-b border-slate-800/70">
+      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#090E1C]/95 border-b border-slate-700/40">
         <button
           onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-lg text-slate-300 hover:bg-slate-800/70"
+          className="p-2 rounded-lg text-slate-300 hover:bg-[#16223B]"
           aria-label="Open menu"
         >
           <Menu size={20} />
         </button>
-        <div className="text-sm font-semibold text-slate-100">
-          SW-12 | {auth.profile.full_name}
+        <div className="text-sm font-bold text-slate-100">
+          <span className="text-[#22D3EE]">Acad</span>
+          <span className="text-[#F59E0B]">Alert</span>
+          <span className="text-slate-400 font-normal"> · {auth.profile.full_name}</span>
         </div>
         <div className="w-8" />
       </div>
@@ -190,7 +195,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/75"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 glass-sidebar h-full overflow-y-auto">

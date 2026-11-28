@@ -16,6 +16,8 @@ import {
   ZAxis,
 } from 'recharts';
 import { HeroBanner, KpiCard, PALETTE, RiskPill } from '../../components/ThemeComponents';
+import { ACADALERT_ASSETS } from '../../components/AcadAlertBrand';
+import { Cohort3DLandscape } from '../../components/three/Cohort3DLandscape';
 import {
   fetchParentAlerts,
   sendParentAlert,
@@ -217,7 +219,7 @@ export function FacultyOverview({
           <select
             value={selDept}
             onChange={(e) => setSelDept(e.target.value)}
-            className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+            className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
           >
             {departments.map((d) => (
               <option key={d} value={d}>
@@ -234,7 +236,7 @@ export function FacultyOverview({
           <select
             value={selTier}
             onChange={(e) => setSelTier(e.target.value)}
-            className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+            className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
           >
             {['All Risk Tiers', 'High', 'Medium', 'Low'].map((t) => (
               <option key={t} value={t}>
@@ -247,7 +249,7 @@ export function FacultyOverview({
         <div>
           <div className="flex justify-between text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
             <span>Attendance Flag Cutoff</span>
-            <span className="font-mono-code text-[#00F5D4]">{attCutoff}%</span>
+            <span className="font-mono-code text-[#22D3EE]">{attCutoff}%</span>
           </div>
           <input
             type="range"
@@ -305,6 +307,15 @@ export function FacultyOverview({
         />
       </div>
 
+      {/* Interactive 3D Cohort Risk & Threshold Observatory */}
+      <Cohort3DLandscape
+        students={filtered}
+        attCutoff={attCutoff}
+        passCutoff={passCutoff}
+        sendingId={sendingId}
+        onSendParentAlert={handleSendParentAlert}
+      />
+
       {/* Quadrant Scatter + Risk Tier Donut */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-8 glass-panel">
@@ -345,10 +356,10 @@ export function FacultyOverview({
                           {item.full_name} ({item.institutional_id})
                         </div>
                         <div className="text-slate-400">{item.department}</div>
-                        <div className="mt-1 text-[#00F5D4]">
+                        <div className="mt-1 text-[#22D3EE]">
                           Attendance: {item.overall_attendance_pct.toFixed(1)}%
                         </div>
-                        <div className="text-[#8B5CF6]">
+                        <div className="text-[#A78BFA]">
                           Marks: {item.overall_marks_avg_pct.toFixed(1)}%
                         </div>
                         <div className="text-slate-200">
@@ -478,16 +489,31 @@ export function FacultyOverview({
 
       {/* Flagged Students Action Roster */}
       <div className="glass-panel">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 className="text-lg font-bold text-slate-50">
-              Students Requiring Immediate Attention
-            </h3>
-            <p className="text-xs text-slate-400">
-              Students below {attCutoff}% attendance or {passCutoff}% marks get a direct button to send a warning &amp; PDF report to parents.
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-14 h-14 rounded-xl p-[1.5px] shrink-0 hidden sm:block"
+              style={{
+                background: 'linear-gradient(135deg, #F59E0B, #F43F5E, #22D3EE)',
+              }}
+            >
+              <img
+                src={ACADALERT_ASSETS.alertCharacters}
+                alt="AcadAlert Parent Warning Mascot"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover rounded-[10px] bg-[#0F172A]"
+              />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-50">
+                Students Requiring Immediate Attention
+              </h3>
+              <p className="text-xs text-slate-400">
+                Students below {attCutoff}% attendance or {passCutoff}% marks get a direct button to send a warning &amp; PDF report to parents.
+              </p>
+            </div>
           </div>
-          <span className="text-xs font-mono-code text-slate-400">
+          <span className="text-xs font-mono-code text-[#FBBF24]">
             {flagged.length} flagged students
           </span>
         </div>
@@ -512,8 +538,8 @@ export function FacultyOverview({
                 const isSending = sendingId === row.student_id;
 
                 return (
-                  <tr key={row.student_id} className="hover:bg-slate-800/35">
-                    <td className="py-2.5 px-3 font-mono-code text-xs text-[#00F5D4]">
+                  <tr key={row.student_id} className="hover:bg-[#16223B]/70">
+                    <td className="py-2.5 px-3 font-mono-code text-xs text-[#22D3EE]">
                       {row.institutional_id}
                     </td>
                     <td className="py-2.5 px-3">
@@ -526,7 +552,7 @@ export function FacultyOverview({
                           <div className="text-slate-300">
                             <span className="text-slate-500">Stu:</span> {row.student_phone || '-'}
                           </div>
-                          <div className="text-[#00F5D4]">
+                          <div className="text-[#22D3EE]">
                             <span className="text-slate-500">Par:</span> {row.parent_phone || '-'}
                           </div>
                         </div>
@@ -544,10 +570,10 @@ export function FacultyOverview({
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full"
+                            className="h-full rounded-full transition-all duration-300 ease-out"
                             style={{
                               width: `${Math.min(100, row.overall_attendance_pct)}%`,
-                              backgroundColor: row.simLowAtt ? PALETTE.coral : PALETTE.cyan,
+                              backgroundColor: row.simLowAtt ? PALETTE.coral : PALETTE.emerald,
                             }}
                           />
                         </div>
@@ -560,7 +586,7 @@ export function FacultyOverview({
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full"
+                            className="h-full rounded-full transition-all duration-300 ease-out"
                             style={{
                               width: `${Math.min(100, row.overall_marks_avg_pct)}%`,
                               backgroundColor: row.simLowMarks ? PALETTE.amber : PALETTE.violet,
@@ -649,7 +675,7 @@ export function FacultyOverview({
                     <td className="py-2 px-3 text-slate-100 whitespace-nowrap">
                       {a.institutional_id} — {a.student_name}
                     </td>
-                    <td className="py-2 px-3 font-mono-code text-[#00F5D4] whitespace-nowrap">
+                    <td className="py-2 px-3 font-mono-code text-[#22D3EE] whitespace-nowrap">
                       {a.parent_phone}
                     </td>
                     <td className="py-2 px-3 text-slate-300 max-w-md">{a.message}</td>
@@ -657,7 +683,7 @@ export function FacultyOverview({
                       <button
                         type="button"
                         onClick={() => downloadPdfFromBase64(a.pdf_base64, a.pdf_filename)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#16223B] hover:bg-slate-800 text-slate-200 cursor-pointer"
                       >
                         <Download size={12} />
                         <span>PDF</span>
@@ -673,10 +699,10 @@ export function FacultyOverview({
 
       {/* Edit Student & Parent Phone Modal */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4">
           <form
             onSubmit={handleSaveContacts}
-            className="glass-panel max-w-md w-full space-y-4 border border-[#00F5D4]/30 shadow-2xl"
+            className="glass-panel max-w-md w-full space-y-4 border border-[#22D3EE]/35 shadow-2xl"
           >
             <h3 className="text-lg font-bold text-slate-50">
               Update Contact Numbers — {editingStudent.institutional_id}
@@ -692,7 +718,7 @@ export function FacultyOverview({
                 value={editStudentPhone}
                 onChange={(e) => setEditStudentPhone(e.target.value)}
                 placeholder="+91 98100..."
-                className="w-full rounded-xl bg-slate-900/80 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+                className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
               />
             </div>
 
@@ -706,7 +732,7 @@ export function FacultyOverview({
                 value={editParentPhone}
                 onChange={(e) => setEditParentPhone(e.target.value)}
                 placeholder="+91 98200..."
-                className="w-full rounded-xl bg-slate-900/80 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+                className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
               />
             </div>
 

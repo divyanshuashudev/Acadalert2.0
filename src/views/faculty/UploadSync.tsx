@@ -112,7 +112,7 @@ export function UploadSync({
   const [linkedSheet, setLinkedSheet] = useState<LinkedGoogleSheet | null>(null);
   const [supabaseConfigured, setSupabaseConfigured] = useState(false);
   const [newSheetTitle, setNewSheetTitle] = useState(
-    'SW-12 Acadgrade Live Attendance & Marks',
+    'AcadAlert Live Attendance & Marks',
   );
   const [linkInput, setLinkInput] = useState('');
   const [attTab, setAttTab] = useState('Attendance');
@@ -395,7 +395,7 @@ export function UploadSync({
             onClick={() => setActiveTab(tab.id as 'sheets' | 'upload' | 'logs')}
             className={`px-4 py-2 rounded-[10px] text-sm font-semibold transition-all cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-[#00F5D4]/15 text-[#00F5D4]'
+                ? 'bg-[#22D3EE]/15 text-[#22D3EE]'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -410,7 +410,7 @@ export function UploadSync({
           <div className="glass-panel flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-base font-bold text-slate-50">
-                <Sheet size={18} className="text-[#00F5D4]" />
+                <Sheet size={18} className="text-[#22D3EE]" />
                 <span>Google Workspace Connection</span>
               </div>
               <p className="text-xs text-slate-400">
@@ -479,7 +479,7 @@ export function UploadSync({
                     type="text"
                     value={newSheetTitle}
                     onChange={(e) => setNewSheetTitle(e.target.value)}
-                    className="w-full rounded-xl bg-slate-900/80 border border-slate-700/70 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+                    className="w-full rounded-xl bg-slate-900/80 border border-slate-700/70 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
                   />
                 </div>
                 <button
@@ -510,13 +510,13 @@ export function UploadSync({
                       value={linkInput}
                       onChange={(e) => setLinkInput(e.target.value)}
                       placeholder="https://docs.google.com/spreadsheets/d/..."
-                      className="w-full rounded-xl bg-slate-900/80 border border-slate-700/70 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#00F5D4]"
+                      className="w-full rounded-xl bg-slate-900/80 border border-slate-700/70 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#22D3EE]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={googleBusy || !linkInput.trim()}
-                    className="w-full py-2.5 px-4 rounded-xl border border-[#00F5D4]/40 bg-[#00F5D4]/10 text-[#00F5D4] font-semibold text-sm hover:bg-[#00F5D4]/20 disabled:opacity-50 cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE] font-semibold text-sm hover:bg-[#22D3EE]/20 disabled:opacity-50 cursor-pointer"
                   >
                     Inspect &amp; Link Sheet
                   </button>
@@ -527,10 +527,10 @@ export function UploadSync({
 
           {/* Active Linked Sheet Panel */}
           {googleConnected && linkedSheet && (
-            <div className="glass-panel space-y-5 border border-[#00F5D4]/25">
+            <div className="glass-panel space-y-5 border border-[#22D3EE]/25">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-mono-code uppercase tracking-wider text-[#00F5D4]">
+                  <div className="text-xs font-mono-code uppercase tracking-wider text-[#22D3EE]">
                     Active Linked Spreadsheet
                   </div>
                   <h3 className="text-lg font-bold text-slate-50 mt-0.5">
@@ -632,7 +632,7 @@ export function UploadSync({
                     <span className="text-sm font-bold text-slate-100">
                       Sync Summary ({new Date(syncResult.syncedAt).toLocaleTimeString()})
                     </span>
-                    <span className="text-xs font-mono-code text-[#00F5D4]">
+                    <span className="text-xs font-mono-code text-[#22D3EE]">
                       {syncResult.supabaseMirrored
                         ? 'Mirrored to Supabase ✓'
                         : 'Website Updated ✓'}
@@ -716,7 +716,7 @@ export function UploadSync({
                     key={dt}
                     className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border cursor-pointer text-sm ${
                       datasetType === dt
-                        ? 'bg-[#00F5D4]/10 border-[#00F5D4]/40 text-[#00F5D4] font-semibold'
+                        ? 'bg-[#22D3EE]/10 border-[#22D3EE]/40 text-[#22D3EE] font-semibold'
                         : 'bg-slate-900/60 border-slate-800 text-slate-300'
                     }`}
                   >
@@ -762,7 +762,7 @@ export function UploadSync({
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                 Upload .csv or .xlsx file
               </div>
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-[#00F5D4]/60 rounded-2xl p-8 bg-slate-900/40 cursor-pointer transition-colors">
+              <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-[#22D3EE]/60 rounded-2xl p-8 bg-slate-900/40 cursor-pointer transition-colors">
                 <span className="text-sm font-medium text-slate-200">
                   {filename ? `Selected: ${filename}` : 'Choose a CSV or Excel (.xlsx) spreadsheet'}
                 </span>
@@ -802,7 +802,7 @@ export function UploadSync({
                 </div>
                 <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4">
                   <div className="text-xs text-slate-400 uppercase">Valid Rows Ready</div>
-                  <div className="text-2xl font-bold font-mono-code text-[#00F5D4] mt-1">
+                  <div className="text-2xl font-bold font-mono-code text-[#22D3EE] mt-1">
                     {preview.clean_rows.length}
                   </div>
                 </div>
@@ -927,7 +927,7 @@ export function UploadSync({
                       <td className="py-2.5 px-3 font-mono-code text-xs text-slate-300">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 font-mono-code text-xs text-[#00F5D4]">
+                      <td className="py-2.5 px-3 font-mono-code text-xs text-[#22D3EE]">
                         {log.source}
                       </td>
                       <td className="py-2.5 px-3 font-mono-code">{log.rows_received}</td>
@@ -960,7 +960,7 @@ export function UploadSync({
               This will clear and overwrite the contents of tabs{' '}
               <strong className="text-white">{attTab}</strong> and{' '}
               <strong className="text-white">{mkTab}</strong> in{' '}
-              <strong className="text-[#00F5D4]">{linkedSheet.title}</strong> with the current
+              <strong className="text-[#22D3EE]">{linkedSheet.title}</strong> with the current
               website attendance and marks records. Any unsynced edits in those two tabs will be replaced.
             </p>
             <div className="flex justify-end gap-3 pt-2">

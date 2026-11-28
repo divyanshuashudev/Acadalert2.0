@@ -128,7 +128,7 @@ export function App() {
             Hydrating academic metrics...
           </div>
         ) : (
-          <>
+          <div key={activePage} className="page-enter">
             {activePage === 'faculty-overview' && (
               <FacultyOverview
                 auth={auth}
@@ -178,7 +178,7 @@ export function App() {
                 subjectData={subjectData}
               />
             )}
-          </>
+          </div>
         )}
       </main>
     </div>

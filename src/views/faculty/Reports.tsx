@@ -73,7 +73,7 @@ export function FacultyReports({
               <select
                 value={selDept}
                 onChange={(e) => setSelDept(e.target.value)}
-                className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+                className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
               >
                 {departments.map((d) => (
                   <option key={d} value={d}>
@@ -109,7 +109,7 @@ export function FacultyReports({
               <select
                 value={activeRoll}
                 onChange={(e) => setSelectedRoll(e.target.value)}
-                className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+                className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
               >
                 {sortedStudents.map((s) => (
                   <option key={s.institutional_id} value={s.institutional_id}>

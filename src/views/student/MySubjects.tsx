@@ -94,7 +94,7 @@ export function MySubjects({
           <tbody className="divide-y divide-slate-800/70">
             {subjectData.map((r) => (
               <tr key={r.subject_id} className="hover:bg-slate-800/35">
-                <td className="py-2.5 px-3 font-mono-code text-xs text-[#00F5D4]">
+                <td className="py-2.5 px-3 font-mono-code text-xs text-[#22D3EE]">
                   {r.subject_code}
                 </td>
                 <td className="py-2.5 px-3 text-slate-100">{r.subject_name}</td>
@@ -180,7 +180,7 @@ export function MySubjects({
               <tbody className="divide-y divide-slate-800/70">
                 {marksData.map((m) => (
                   <tr key={m.id} className="hover:bg-slate-800/35">
-                    <td className="py-2 px-3 font-mono-code text-xs text-[#00F5D4]">
+                    <td className="py-2 px-3 font-mono-code text-xs text-[#22D3EE]">
                       {m.subject_code}
                     </td>
                     <td className="py-2 px-3 text-slate-200">{m.assessment_type}</td>

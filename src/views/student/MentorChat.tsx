@@ -10,6 +10,7 @@ import {
   Square,
 } from 'lucide-react';
 import { HeroBanner, RiskPill } from '../../components/ThemeComponents';
+import { ACADALERT_ASSETS } from '../../components/AcadAlertBrand';
 import { streamMentorChat } from '../../lib/api';
 import type {
   AuthSession,
@@ -38,7 +39,7 @@ function renderInlineSegments(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="font-mono-code text-xs px-1.5 py-0.5 rounded bg-slate-950/90 text-[#00F5D4] border border-slate-800"
+          className="font-mono-code text-xs px-1.5 py-0.5 rounded bg-slate-950/90 text-[#22D3EE] border border-slate-800"
         >
           {token.slice(1, -1)}
         </code>
@@ -107,7 +108,7 @@ function FormattedReply({ content }: { content: string }) {
     const headingMatch = line.match(/^#{1,4}\s+(.*)$/);
     if (headingMatch) {
       blocks.push(
-        <h4 key={`h-${idx}`} className="text-sm font-bold text-[#00F5D4] mt-3 mb-1">
+        <h4 key={`h-${idx}`} className="text-sm font-bold text-[#22D3EE] mt-3 mb-1">
           {renderInlineSegments(headingMatch[1])}
         </h4>,
       );
@@ -300,11 +301,23 @@ export function MentorChat({
         <section className="xl:col-span-8 glass-panel flex flex-col min-h-[560px] max-h-[720px] p-0 overflow-hidden">
           {/* Chat Header Bar */}
           <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-slate-800/80 bg-slate-900/50">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <MessageSquareHeart size={18} className="text-[#00F5D4] shrink-0" />
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="w-10 h-10 rounded-xl p-[1.5px] shrink-0"
+                style={{
+                  background: 'linear-gradient(135deg, #22D3EE, #F59E0B, #F43F5E)',
+                }}
+              >
+                <img
+                  src={ACADALERT_ASSETS.mentorMascot}
+                  alt="AcadAlert Mentor Owl"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover rounded-[10px] bg-[#0F172A]"
+                />
+              </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-100 truncate">
-                  Academic Mentor
+                  AcadAlert Mentor Owl
                 </div>
                 <div className="text-xs text-slate-400 truncate">
                   {auth.profile.full_name} · {auth.profile.department} · Semester {auth.profile.semester}
@@ -326,13 +339,28 @@ export function MentorChat({
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col justify-center max-w-2xl mx-auto py-4 space-y-5">
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-slate-50">
-                    How can I help you stay on track today, {auth.profile.full_name.split(' ')[0]}?
-                  </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    I have your live attendance counts, assessment averages, and subject risk standing ready. Pick a topic below or ask any academic or study question.
-                  </p>
+                <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl bg-[#080D1A]/80 border border-slate-700/60 p-4">
+                  <div
+                    className="w-20 h-20 rounded-2xl p-[2px] shrink-0"
+                    style={{
+                      background: 'linear-gradient(135deg, #22D3EE, #10B981, #F59E0B)',
+                    }}
+                  >
+                    <img
+                      src={ACADALERT_ASSETS.mentorMascot}
+                      alt="AcadAlert Professor Owl Mascot"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover rounded-[14px] bg-[#0F172A]"
+                    />
+                  </div>
+                  <div className="space-y-1.5 text-center sm:text-left">
+                    <h3 className="text-lg font-bold text-slate-50">
+                      How can I help you stay on track today, {auth.profile.full_name.split(' ')[0]}?
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      I have your live attendance counts, assessment averages, and subject risk standing ready. Pick a topic below or ask any study question!
+                    </p>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -341,9 +369,9 @@ export function MentorChat({
                       key={sp.label}
                       type="button"
                       onClick={() => handleSend(sp.prompt)}
-                      className="text-left flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800 hover:border-[#00F5D4]/40 transition-colors cursor-pointer group"
+                      className="text-left flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800 hover:border-[#22D3EE]/40 transition-colors cursor-pointer group"
                     >
-                      <span className="mt-0.5 text-[#00F5D4] shrink-0">{sp.icon}</span>
+                      <span className="mt-0.5 text-[#22D3EE] shrink-0">{sp.icon}</span>
                       <span className="text-xs font-medium text-slate-200 group-hover:text-white leading-snug">
                         {sp.label}
                       </span>
@@ -363,7 +391,7 @@ export function MentorChat({
                     <div
                       className={`max-w-[88%] sm:max-w-[82%] rounded-2xl px-4 py-3 ${
                         isUser
-                          ? 'bg-[#00F5D4]/15 border border-[#00F5D4]/30 text-slate-100'
+                          ? 'bg-[#22D3EE]/15 border border-[#22D3EE]/30 text-slate-100'
                           : 'bg-slate-900/80 border border-slate-800 text-slate-200'
                       }`}
                     >
@@ -421,7 +449,7 @@ export function MentorChat({
                 rows={2}
                 maxLength={4000}
                 placeholder="Ask about attendance recovery, study schedules, difficult concepts, or exam prep..."
-                className="flex-1 resize-none rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-[#00F5D4]/60 focus:outline-none px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500"
+                className="flex-1 resize-none rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-[#22D3EE]/60 focus:outline-none px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500"
               />
               {isStreaming ? (
                 <button
@@ -463,7 +491,7 @@ export function MentorChat({
                   <div className="text-[11px] font-medium text-slate-400">Overall Attendance</div>
                   <div
                     className={`text-xl font-bold font-mono-code tabular-nums mt-1 ${
-                      summary.overall_attendance_pct < 75 ? 'text-rose-400' : 'text-[#00F5D4]'
+                      summary.overall_attendance_pct < 75 ? 'text-rose-400' : 'text-[#22D3EE]'
                     }`}
                   >
                     {summary.overall_attendance_pct.toFixed(1)}%

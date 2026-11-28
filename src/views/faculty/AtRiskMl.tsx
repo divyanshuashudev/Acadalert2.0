@@ -1,68 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { HeroBanner, PALETTE, RiskPill } from '../../components/ThemeComponents';
+import { HeroBanner, RiskPill } from '../../components/ThemeComponents';
+import { ACADALERT_ASSETS } from '../../components/AcadAlertBrand';
 import { rescoreCohort, simulateMlRisk } from '../../lib/api';
 import type { MlSimulationResult, StudentOverallSummary } from '../../types';
-
-function RiskGauge({ probability, tier }: { probability: number; tier: 'High' | 'Medium' | 'Low' }) {
-  const pct = Math.max(0, Math.min(100, Math.round(probability * 1000) / 10));
-  const color = tier === 'High' ? PALETTE.coral : tier === 'Medium' ? PALETTE.amber : PALETTE.cyan;
-
-  // Semi-circle gauge arc (180 degrees)
-  const r = 88;
-  const cx = 120;
-  const cy = 110;
-  const circumference = Math.PI * r;
-  const dashOffset = circumference * (1 - pct / 100);
-
-  return (
-    <div className="flex flex-col items-center py-2">
-      <div className="text-sm font-semibold text-slate-200 mb-2">
-        Predicted At-Risk Probability ({tier} Tier)
-      </div>
-      <svg width="240" height="135" viewBox="0 0 240 135">
-        {/* Background zone segments */}
-        <path
-          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          fill="none"
-          stroke="rgba(148,163,184,0.16)"
-          strokeWidth="18"
-          strokeLinecap="round"
-        />
-        {/* Active probability arc */}
-        <path
-          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          fill="none"
-          stroke={color}
-          strokeWidth="18"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          style={{ transition: 'stroke-dashoffset 0.25s ease, stroke 0.25s ease' }}
-        />
-        <text
-          x={cx}
-          y={cy - 10}
-          textAnchor="middle"
-          fill="#F8FAFC"
-          className="font-mono-code"
-          fontSize="34"
-          fontWeight="700"
-        >
-          {pct.toFixed(1)}%
-        </text>
-        <text x={cx - r} y={cy + 18} textAnchor="middle" fill="#64748B" fontSize="11">
-          0%
-        </text>
-        <text x={cx} y={cy - r - 8} textAnchor="middle" fill="#64748B" fontSize="11">
-          50%
-        </text>
-        <text x={cx + r} y={cy + 18} textAnchor="middle" fill="#64748B" fontSize="11">
-          100%
-        </text>
-      </svg>
-    </div>
-  );
-}
 
 export function AtRiskMl({
   overallData,
@@ -195,7 +135,7 @@ export function AtRiskMl({
             <select
               value={activeStudent.institutional_id}
               onChange={(e) => setSelectedRoll(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+              className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
             >
               {sortedStudents.map((s) => (
                 <option key={s.student_id} value={s.institutional_id}>
@@ -207,13 +147,13 @@ export function AtRiskMl({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-4 rounded-2xl bg-slate-900/55 border border-slate-800 p-5">
+          <div className="lg:col-span-5 space-y-4 rounded-xl bg-[#0B0E14] border border-white/[0.08] p-5">
             <h4 className="text-base font-bold text-slate-100">Simulate Academic Recovery</h4>
 
             <div>
               <div className="flex justify-between text-xs text-slate-300 mb-1.5">
                 <span>Projected Overall Attendance (%)</span>
-                <span className="font-mono-code text-[#00F5D4]">{simAtt.toFixed(1)}%</span>
+                <span className="font-mono-code text-[#22D3EE]">{simAtt.toFixed(1)}%</span>
               </div>
               <input
                 type="range"
@@ -245,7 +185,7 @@ export function AtRiskMl({
             <div>
               <div className="flex justify-between text-xs text-slate-300 mb-1.5">
                 <span>Projected Internal Marks Average (%)</span>
-                <span className="font-mono-code text-[#8B5CF6]">{simMarks.toFixed(1)}%</span>
+                <span className="font-mono-code text-[#A78BFA]">{simMarks.toFixed(1)}%</span>
               </div>
               <input
                 type="range"
@@ -275,12 +215,71 @@ export function AtRiskMl({
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-4 rounded-2xl bg-slate-900/55 border border-slate-800 p-5">
-            <RiskGauge probability={displayedProb} tier={displayedTier} />
+          <div className="lg:col-span-7 space-y-4 rounded-xl bg-[#0F172A] border border-white/[0.08] p-5">
+            {/* Multi-Color Cartoon Recovery Impact & Probability Meter */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-xl bg-[#080D1A] border border-slate-700/50 p-4">
+              <div className="sm:col-span-5">
+                <div
+                  className="rounded-xl p-[2px]"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #10B981 0%, #22D3EE 38%, #F59E0B 72%, #F43F5E 100%)',
+                  }}
+                >
+                  <img
+                    src={ACADALERT_ASSETS.alertCharacters}
+                    alt="AcadAlert cartoon student and cheering alert bell character"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-36 object-cover rounded-[10px] bg-[#0F172A]"
+                  />
+                </div>
+              </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-800">
-              <span className="text-sm font-semibold text-slate-300">Standing:</span>
-              <RiskPill tier={displayedTier} />
+              <div className="sm:col-span-7 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-mono-code uppercase tracking-wider text-[#22D3EE]">
+                      Simulated Risk Score
+                    </div>
+                    <div className="text-3xl font-extrabold font-mono-code tabular-nums text-white mt-0.5">
+                      {(displayedProb * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  <RiskPill tier={displayedTier} />
+                </div>
+
+                {/* Smooth Multi-Color Spectrum Gauge */}
+                <div className="space-y-1.5">
+                  <div className="relative h-3.5 rounded-full overflow-hidden bg-slate-800 border border-slate-700/60">
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, #10B981 0%, #22D3EE 32%, #F59E0B 66%, #F43F5E 100%)',
+                      }}
+                    />
+                    <div
+                      className="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-300 ease-out"
+                      style={{
+                        left: `calc(${Math.min(97, Math.max(3, displayedProb * 100))}% - 3px)`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-mono-code text-slate-400">
+                    <span className="text-[#34D399]">0% Safe</span>
+                    <span className="text-[#FBBF24]">50% Watch</span>
+                    <span className="text-[#FB7185]">100% High Risk</span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {displayedTier === 'Low'
+                    ? 'Great! At these recovery targets, the student moves safely into the Low Risk zone.'
+                    : displayedTier === 'Medium'
+                    ? 'Getting closer! Boost attendance above 75% or raise internal marks to reach Low Risk.'
+                    : 'Immediate attention recommended — try dragging attendance and marks sliders upward to plan recovery.'}
+                </p>
+              </div>
             </div>
 
             <div>
@@ -293,16 +292,16 @@ export function AtRiskMl({
                   return (
                     <li
                       key={d.feature}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/60 border border-slate-800 px-3.5 py-2.5 text-sm"
+                      className="flex items-center justify-between gap-3 rounded-lg bg-[#080D1A] border border-white/[0.08] px-3.5 py-2.5 text-sm"
                     >
                       <div className="flex items-center gap-2.5">
                         <span
-                          className={`w-2.5 h-2.5 rounded-full ${
+                          className={`w-2.5 h-2.5 rounded-sm ${
                             increases ? 'bg-rose-500' : 'bg-emerald-400'
                           }`}
                         />
                         <span className="font-medium text-slate-100">{d.label}</span>
-                        <code className="text-xs font-mono-code text-[#00F5D4] bg-slate-900 px-2 py-0.5 rounded">
+                        <code className="text-xs font-mono-code text-[#22D3EE] bg-[#16223B] px-2 py-0.5 rounded">
                           {d.value ?? 'N/A'}
                         </code>
                       </div>

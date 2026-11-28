@@ -167,7 +167,7 @@ export function SubjectAnalytics({
             <select
               value={activeCode}
               onChange={(e) => setSelectedCode(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#00F5D4]"
+              className="w-full rounded-lg bg-[#080D1A] border border-white/12 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#22D3EE]"
             >
               {subjAgg.map((s) => (
                 <option key={s.subject_code} value={s.subject_code}>
@@ -243,8 +243,8 @@ export function SubjectAnalytics({
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {subRows.map((r) => (
-                <tr key={`${r.student_id}-${r.subject_code}`} className="hover:bg-slate-800/35">
-                  <td className="py-2 px-3 font-mono-code text-xs text-[#00F5D4]">{r.institutional_id}</td>
+                <tr key={`${r.student_id}-${r.subject_code}`} className="hover:bg-[#16223B]/70">
+                  <td className="py-2 px-3 font-mono-code text-xs text-[#22D3EE]">{r.institutional_id}</td>
                   <td className="py-2 px-3 text-slate-100">{r.full_name}</td>
                   <td className="py-2 px-3 font-mono-code">{r.total_attended}</td>
                   <td className="py-2 px-3 font-mono-code">{r.total_held}</td>

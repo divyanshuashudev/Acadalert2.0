@@ -31,7 +31,7 @@ export function MyReport({
         <div className="glass-panel space-y-4">
           <h3 className="text-lg font-bold text-slate-50">
             Report Ready for{' '}
-            <code className="font-mono-code text-[#00F5D4] bg-slate-900 px-2 py-0.5 rounded">
+            <code className="font-mono-code text-[#22D3EE] bg-[#080D1A] px-2 py-0.5 rounded border border-cyan-400/25">
               {roll}
             </code>{' '}
             — {studentRow.full_name}
