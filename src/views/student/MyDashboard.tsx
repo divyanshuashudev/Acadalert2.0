@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { MessageSquareHeart } from 'lucide-react';
 import { HeroBanner, KpiCard, PALETTE, RiskPill } from '../../components/ThemeComponents';
 import type { AuthSession, StudentOverallSummary, StudentSubjectSummary } from '../../types';
 
@@ -17,10 +18,12 @@ export function MyDashboard({
   auth,
   overallData,
   subjectData,
+  onOpenMentor,
 }: {
   auth: AuthSession;
   overallData: StudentOverallSummary[];
   subjectData: StudentSubjectSummary[];
+  onOpenMentor?: () => void;
 }) {
   const profile = auth.profile;
   const row = overallData[0];
@@ -115,9 +118,21 @@ export function MyDashboard({
       </div>
 
       <div className="glass-panel space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-lg font-bold text-slate-50">Personalized Risk Insights</h3>
-          <RiskPill tier={tier} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="text-lg font-bold text-slate-50">Personalized Risk Insights</h3>
+            <RiskPill tier={tier} />
+          </div>
+          {onOpenMentor && (
+            <button
+              type="button"
+              onClick={onOpenMentor}
+              className="btn-primary-glow inline-flex items-center gap-2 text-xs whitespace-nowrap shrink-0"
+            >
+              <MessageSquareHeart size={15} />
+              <span>Ask Academic Mentor</span>
+            </button>
+          )}
         </div>
         {factors.length > 0 ? (
           <ul className="space-y-2">

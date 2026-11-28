@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareHeart,
   X,
 } from 'lucide-react';
 import type { AuthSession } from '../types';
@@ -22,6 +23,7 @@ export type NavPageId =
   | 'faculty-reports'
   | 'student-dashboard'
   | 'student-subjects'
+  | 'student-mentor'
   | 'student-report';
 
 interface NavItem {
@@ -76,6 +78,7 @@ export function Sidebar({
           items: [
             { id: 'student-dashboard', label: 'My Dashboard', icon: <LayoutDashboard size={17} /> },
             { id: 'student-subjects', label: 'Subjects & Trends', icon: <BookOpen size={17} /> },
+            { id: 'student-mentor', label: 'Mentor & Assistance', icon: <MessageSquareHeart size={17} /> },
             { id: 'student-report', label: 'Download PDF Report', icon: <Download size={17} /> },
           ],
         },

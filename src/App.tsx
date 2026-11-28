@@ -23,6 +23,7 @@ import { FacultyOverview } from './views/faculty/Overview';
 import { FacultyReports } from './views/faculty/Reports';
 import { SubjectAnalytics } from './views/faculty/SubjectAnalytics';
 import { UploadSync } from './views/faculty/UploadSync';
+import { MentorChat } from './views/student/MentorChat';
 import { MyDashboard } from './views/student/MyDashboard';
 import { MyReport } from './views/student/MyReport';
 import { MySubjects } from './views/student/MySubjects';
@@ -153,6 +154,7 @@ export function App() {
                 auth={auth}
                 overallData={overallData}
                 subjectData={subjectData}
+                onOpenMentor={() => setActivePage('student-mentor')}
               />
             )}
             {activePage === 'student-subjects' && (
@@ -160,6 +162,13 @@ export function App() {
                 subjectData={subjectData}
                 attendanceData={attendanceData}
                 marksData={marksData}
+              />
+            )}
+            {activePage === 'student-mentor' && (
+              <MentorChat
+                auth={auth}
+                overallData={overallData}
+                subjectData={subjectData}
               />
             )}
             {activePage === 'student-report' && (

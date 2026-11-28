@@ -195,3 +195,9 @@ export interface ParentAlertLog {
   sent_by: string;
 }
 
+export interface MentorChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  createdAt: string;
+}

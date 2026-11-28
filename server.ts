@@ -12,6 +12,7 @@ import {
   syncFromGoogleSheet,
 } from './server/googleSheetsSync.js';
 import { commitCleanBatch, parseAndValidateSpreadsheet } from './server/ingestion.js';
+import { MentorServiceError, streamStudentMentorReply } from './server/mentorChat.js';
 import { isSupabaseConfigured } from './server/supabaseMirror.js';
 
 interface AuthedRequest extends Request {
@@ -97,6 +98,10 @@ function verifyWebhookHmac(rawBody: string, timestamp: string, signatureHex: str
 }
 
 async function startServer() {
+  const envPath = path.resolve(process.cwd(), '.env');
+  if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envPath);
+  }
   const app = express();
 
   app.use(
@@ -513,6 +518,74 @@ async function startServer() {
       res.json(logEntry);
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to send parent alert.' });
+    }
+  });
+
+  // --- Student AI Mentor Chat (Server-Side Gemini API SSE) ---
+  app.post('/api/mentor/chat', requireAuth(['student', 'faculty', 'admin']), async (req: AuthedRequest, res: Response) => {
+    const rawMessage = req.body?.message;
+    const rawHistory = req.body?.history;
+
+    if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
+      res.status(400).json({ error: 'Please enter a message for your mentor.' });
+      return;
+    }
+    if (rawMessage.length > 4000) {
+      res.status(400).json({ error: 'Message exceeds the 4,000-character limit.' });
+      return;
+    }
+
+    const history = Array.isArray(rawHistory)
+      ? rawHistory
+          .filter(
+            (m): m is { role: 'user' | 'model'; text: string } =>
+              Boolean(m) &&
+              (m.role === 'user' || m.role === 'model') &&
+              typeof m.text === 'string' &&
+              m.text.trim().length > 0,
+          )
+          .slice(-16)
+      : [];
+
+    let sseStarted = false;
+    const ensureSseHeaders = () => {
+      if (!sseStarted) {
+        sseStarted = true;
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+        res.flushHeaders();
+      }
+    };
+
+    try {
+      await streamStudentMentorReply({
+        session: req.session!,
+        history,
+        message: rawMessage.trim(),
+        onChunk: (delta) => {
+          if (res.writableEnded) return;
+          ensureSseHeaders();
+          res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+        },
+      });
+      if (!res.writableEnded) {
+        ensureSseHeaders();
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to generate mentor response.';
+      const status = err instanceof MentorServiceError ? err.statusCode : 500;
+      if (!sseStarted && !res.headersSent) {
+        res.status(status).json({ error: msg });
+        return;
+      }
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
+        res.end();
+      }
     }
   });
 

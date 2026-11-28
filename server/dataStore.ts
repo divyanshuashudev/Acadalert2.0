@@ -315,12 +315,46 @@ class AcadgradeStore {
     return rawOverall.length;
   }
 
+  private signSessionPayload(email: string): string {
+    const secret = process.env.SESSION_SECRET || 'dev-sw12-session-secret';
+    const exp = Date.now() + 86400 * 1000;
+    const payloadB64 = Buffer.from(JSON.stringify({ email, exp }), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+    return `${payloadB64}.${sig}`;
+  }
+
+  private verifySessionToken(token: string): string | null {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payloadB64, sig] = parts;
+    const secret = process.env.SESSION_SECRET || 'dev-sw12-session-secret';
+    const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+    if (sig.length !== expectedSig.length) return null;
+    if (!crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(expectedSig, 'utf8'))) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+        email?: string;
+        exp?: number;
+      };
+      if (!parsed.email || typeof parsed.exp !== 'number' || Date.now() > parsed.exp) {
+        return null;
+      }
+      return parsed.email;
+    } catch {
+      return null;
+    }
+  }
+
+  private revokedTokens = new Set<string>();
+
   authenticate(email: string, password: string): AuthSession {
     const user = this.usersByEmail.get(email.trim().toLowerCase());
     if (!user || user.password !== password) {
       throw new Error('Invalid login credentials.');
     }
-    const token = crypto.randomBytes(24).toString('hex');
+    const token = this.signSessionPayload(user.email);
     const session: AuthSession = {
       token,
       user_id: user.user_id,
@@ -333,12 +367,31 @@ class AcadgradeStore {
   }
 
   getSession(token: string | undefined): AuthSession | null {
-    if (!token) return null;
-    return this.sessions.get(token) ?? null;
+    if (!token || this.revokedTokens.has(token)) return null;
+    const cached = this.sessions.get(token);
+    if (cached) return cached;
+
+    const email = this.verifySessionToken(token);
+    if (!email) return null;
+    const user = this.usersByEmail.get(email.toLowerCase());
+    if (!user) return null;
+
+    const session: AuthSession = {
+      token,
+      user_id: user.user_id,
+      email: user.email,
+      role: user.role,
+      profile: user.profile,
+    };
+    this.sessions.set(token, session);
+    return session;
   }
 
   logout(token: string | undefined): void {
-    if (token) this.sessions.delete(token);
+    if (token) {
+      this.sessions.delete(token);
+      this.revokedTokens.add(token);
+    }
   }
 
   getAttendanceRecords(studentIdFilter?: string): AttendanceRecord[] {

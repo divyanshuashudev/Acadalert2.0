@@ -7,6 +7,7 @@ import type {
   IngestionLog,
   IngestionPreviewResult,
   LinkedGoogleSheet,
+  MentorChatMessage,
   MlSimulationResult,
   ParentAlertLog,
   StudentOverallSummary,
@@ -255,3 +256,73 @@ export function sendParentAlert(params: {
     body: JSON.stringify(params),
   });
 }
+
+export async function streamMentorChat(params: {
+  message: string;
+  history: Array<Pick<MentorChatMessage, 'role' | 'text'>>;
+  onDelta: (delta: string) => void;
+  signal?: AbortSignal;
+}): Promise<void> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers['X-App-Session'] = token;
+  }
+
+  const resp = await fetch('/api/mentor/chat', {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    signal: params.signal,
+    body: JSON.stringify({
+      message: params.message,
+      history: params.history,
+    }),
+  });
+
+  const contentType = resp.headers.get('content-type') || '';
+  if (!resp.ok || !contentType.includes('text/event-stream')) {
+    const body = await resp.json().catch(() => ({}));
+    throw new Error(body.error || `Mentor request failed (${resp.status})`);
+  }
+
+  const reader = resp.body?.getReader();
+  if (!reader) {
+    throw new Error('Streaming response body unavailable.');
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data:')) continue;
+      const jsonStr = trimmed.slice(5).trim();
+      if (!jsonStr) continue;
+      let payload: { delta?: string; done?: boolean; error?: string };
+      try {
+        payload = JSON.parse(jsonStr);
+      } catch {
+        continue;
+      }
+      if (payload.error) {
+        throw new Error(payload.error);
+      }
+      if (payload.delta) {
+        params.onDelta(payload.delta);
+      }
+    }
+  }
+}
+
