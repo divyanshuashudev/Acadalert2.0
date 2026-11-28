@@ -100,7 +100,7 @@ export function App() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">
-        Loading SW-12 workspace...
+        Loading AcadAlert workspace...
       </div>
     );
   }

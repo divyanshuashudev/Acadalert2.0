@@ -14,18 +14,16 @@ export class MentorServiceError extends Error {
   }
 }
 
-function getGeminiClient(): GoogleGenAI {
-  const apiKey =
-    process.env.GEMINI_API_KEY?.trim() ||
-    process.env.MENTOR_GEMINI_API_KEY?.trim() ||
-    process.env.GOOGLE_API_KEY?.trim();
-  if (!apiKey) {
-    console.error('[mentorChat] Neither GEMINI_API_KEY nor MENTOR_GEMINI_API_KEY is set in server environment.');
-    throw new MentorServiceError(
-      'The AI Mentor service is temporarily unavailable because the server AI configuration is not active yet.',
-      503,
-    );
-  }
+function getCandidateApiKeys(): string[] {
+  const rawKeys = [
+    process.env.GEMINI_API_KEY?.trim(),
+    process.env.MENTOR_GEMINI_API_KEY?.trim(),
+    process.env.GOOGLE_API_KEY?.trim(),
+  ].filter((k): k is string => Boolean(k));
+  return Array.from(new Set(rawKeys));
+}
+
+function createGeminiClient(apiKey: string): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -142,7 +140,7 @@ function formatGeminiError(err: unknown): MentorServiceError {
     raw.includes('403')
   ) {
     return new MentorServiceError(
-      'Unable to authenticate with the AI Mentor service right now. Please contact your administrator.',
+      'Unable to authenticate with the AI Mentor service right now. Please verify your Gemini API key in Settings > Secrets.',
       503,
     );
   }
@@ -170,11 +168,19 @@ export async function streamStudentMentorReply(params: {
   message: string;
   onChunk: (delta: string) => void;
 }): Promise<void> {
-  const ai = getGeminiClient();
+  const candidateKeys = getCandidateApiKeys();
+  if (candidateKeys.length === 0) {
+    console.error('[mentorChat] Neither GEMINI_API_KEY nor MENTOR_GEMINI_API_KEY is set in server environment.');
+    throw new MentorServiceError(
+      'The AI Mentor service is temporarily unavailable because no Gemini API key is configured in Settings > Secrets.',
+      503,
+    );
+  }
+
   const contextBlock = buildStudentAcademicContext(params.session);
 
   const systemInstruction = [
-    'You are the SW-12 Acadgrade Student Mentor & Academic Coach.',
+    'You are the AcadAlert Student Mentor & Academic Coach.',
     'Your job is to give supportive, honest, practical mentorship and study assistance tailored strictly to the authenticated student’s live academic data below.',
     '',
     'Rules:',
@@ -191,45 +197,60 @@ export async function streamStudentMentorReply(params: {
 
   const sanitizedHistory = sanitizeHistory(params.history);
 
-  let attempt = 0;
-  let emittedAny = false;
-  while (attempt < 2) {
-    try {
-      const chat = ai.chats.create({
-        model: MENTOR_MODEL,
-        config: {
-          systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        },
-        ...(sanitizedHistory.length > 0 ? { history: sanitizedHistory } : {}),
-      });
+  let lastError: MentorServiceError | null = null;
 
-      const stream = await chat.sendMessageStream({
-        message: params.message,
-      });
-      for await (const chunk of stream) {
-        const c = chunk as GenerateContentResponse;
-        const delta = c.text;
-        if (delta) {
-          emittedAny = true;
-          params.onChunk(delta);
+  for (let keyIdx = 0; keyIdx < candidateKeys.length; keyIdx++) {
+    const ai = createGeminiClient(candidateKeys[keyIdx]);
+    let attempt = 0;
+    let emittedAny = false;
+
+    while (attempt < 2) {
+      try {
+        const chat = ai.chats.create({
+          model: MENTOR_MODEL,
+          config: {
+            systemInstruction,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          },
+          ...(sanitizedHistory.length > 0 ? { history: sanitizedHistory } : {}),
+        });
+
+        const stream = await chat.sendMessageStream({
+          message: params.message,
+        });
+        for await (const chunk of stream) {
+          const c = chunk as GenerateContentResponse;
+          const delta = c.text;
+          if (delta) {
+            emittedAny = true;
+            params.onChunk(delta);
+          }
         }
+        if (!emittedAny) {
+          throw new MentorServiceError(
+            'The AI Mentor returned an empty response. Please try rephrasing your question.',
+            502,
+          );
+        }
+        return;
+      } catch (err) {
+        attempt += 1;
+        const formatted = formatGeminiError(err);
+        lastError = formatted;
+        // If auth failed on this key and another key exists, break out to try the next key
+        if (formatted.statusCode === 503 && keyIdx + 1 < candidateKeys.length) {
+          break;
+        }
+        const nonRetryable = formatted.statusCode === 503 || emittedAny || attempt >= 2;
+        if (nonRetryable) {
+          throw formatted;
+        }
+        await new Promise((r) => setTimeout(r, 400 * attempt));
       }
-      if (!emittedAny) {
-        throw new MentorServiceError(
-          'The AI Mentor returned an empty response. Please try rephrasing your question.',
-          502,
-        );
-      }
-      return;
-    } catch (err) {
-      attempt += 1;
-      const formatted = formatGeminiError(err);
-      const nonRetryable = formatted.statusCode === 503 || emittedAny || attempt >= 2;
-      if (nonRetryable) {
-        throw formatted;
-      }
-      await new Promise((r) => setTimeout(r, 400 * attempt));
     }
+  }
+
+  if (lastError) {
+    throw lastError;
   }
 }
